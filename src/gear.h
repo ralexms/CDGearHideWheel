@@ -20,6 +20,6 @@ bool is_weapon_slot(U16 slot);
 U16 wheel_slot(U32 record, U32 index); // the equipment slot of a wheel position (0xFFFF: none)
 
 extern std::atomic<U64> g_player_actor; // the controlled actor, as the UI thread last saw it (cheap checks elsewhere)
-extern RecordGetFn g_qsi_get;
+extern TableLookupFn g_qsi_lookup; // QuickSlotInfo records: g_qsi_lookup(*(g_base + kRvaQuickSlotInfoMgr), key)
 
 } // namespace ghw

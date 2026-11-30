@@ -34,19 +34,22 @@ struct Reader {
 };
 
 Reader g_readers[] = {
-    {"decide", 0xabaf00, "48 89 5C 24 10 48 89 6C 24 18 56 57 41 54 41 56 41 57 48 83 EC 30 41 0F B6 F1 45 0F B6 F0",
-     0xb7, "0F B6 2D"},
-    {"refresh", 0xabb270,
-     "48 89 5C 24 18 57 48 83 EC 20 48 8B F9 48 8B 41 08 48 8B 50 68 48 8B 4A 20 48 83 C1 30 E8 ?? ?? ?? ?? 0F B7 80",
+    // (2.06.00: refresh and helper inline the item info lookup now; the battle loop takes a 4th argument, which the
+    // pass-through hook forwards as it does the rest)
+    {"decide", 0xb01b80, "48 89 5C 24 10 48 89 6C 24 18 56 57 41 54 41 56 41 57 48 83 EC 30 41 0F B6 F1 45 0F B6 F0",
+     0xeb, "0F B6 2D"},
+    {"refresh", 0xb01f80,
+     "48 89 5C 24 18 48 89 74 24 20 57 48 83 EC 20 48 8B F1 48 8B 41 08 48 8B 50 68 48 8B 42 20 0F B7 50 30 48 8B 0D",
      0, nullptr},
-    {"helper", 0xabb350,
-     "40 55 57 41 56 48 83 EC 20 48 8B 41 08 48 8B F9 48 8B EA 4C 8B 40 68 49 8B 48 20 48 83 C1 30 E8", 0x88, "0F B6 15"},
-    {"battle loop", 0xabe240,
-     "48 89 5C 24 08 4C 89 44 24 18 48 89 54 24 10 55 56 57 41 54 41 55 41 56 41 57 48 8D AC 24 60 E8 FF FF B8 A0 18 00 00",
-     0xe6b, "80 3D"},
-    {"consumer", 0xad3f60,
+    {"helper", 0xb02090,
+     "48 89 6C 24 18 48 89 74 24 20 41 56 48 83 EC 20 48 8B 41 08 48 8B EA 48 8B F1 48 8B 0D ?? ?? ?? ?? 4C 8B 40 68 49 8B 40 20 0F B7 50 30 E8",
+     0xaf, "0F B6 15"},
+    {"battle loop", 0xb05210,
+     "48 89 5C 24 08 44 89 4C 24 20 4C 89 44 24 18 48 89 54 24 10 55 56 57 41 54 41 55 41 56 41 57 48 8D AC 24 60 E8 FF FF B8 A0 18 00 00",
+     0xf92, "80 3D"},
+    {"consumer", 0xb1bde0,
      "48 8B C4 4C 89 48 20 66 44 89 40 18 48 89 50 10 48 89 48 08 55 53 56 57 41 54 41 55 41 56 41 57 48 8D A8 C8 FD FF FF 48 81 EC F8 02 00 00",
-     0xf1a, "0F B6 3D"},
+     0xfd7, "0F B6 3D"},
 };
 
 U64 g_option = 0;  // address of the game's option byte (0: not found)

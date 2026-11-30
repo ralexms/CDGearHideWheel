@@ -328,12 +328,12 @@ bool patch(void** vt, int slot, void* fn, void** orig)
 
 bool install_wheel()
 {
-    if (!have({kRvaRootQuickSlotVt, kRvaFocusedSlot, kRvaQuickSlotInfoGet})) {
+    if (!have({kRvaRootQuickSlotVt, kRvaFocusedSlot, kRvaQuickSlotInfoLookup, kRvaQuickSlotInfoMgr})) {
         LOG("wheel: the gear wheel was not found; no toggling");
         return false;
     }
     g_focused_slot = reinterpret_cast<FocusedSlotFn>(g_base + kRvaFocusedSlot);
-    g_qsi_get = reinterpret_cast<RecordGetFn>(g_base + kRvaQuickSlotInfoGet);
+    g_qsi_lookup = reinterpret_cast<TableLookupFn>(g_base + kRvaQuickSlotInfoLookup);
     void** vt = reinterpret_cast<void**>(g_base + kRvaRootQuickSlotVt);
     struct P {
         int slot;

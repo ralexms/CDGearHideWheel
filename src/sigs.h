@@ -3,11 +3,13 @@
 // Included inside outfit_manager.cpp's namespace, after the kRva* variables.
 
 // (hand-edited for 1.0.0.3663, exe 0x6af5d198: the key getters take a const u16* key now)
+// (hand-edited for 2.06.00, exe 0x6b07e5e9: the key getters call a shared table lookup instead of
+// inlining it, and most of their callers inline the getter; the item info getter is one of the few still called)
 constexpr resolver::Alt kAlts_kRvaItemInfo[] = {
-    {resolver::AltKind::Ref, "E8 ?? ?? ?? ?? 8B 58 08 48 8D 4C 24 60 E8 ?? ?? ?? ??", 13, 1, 5, -1, 0, 0xacdb24},
-    {resolver::AltKind::Ref, "48 8D 8D 38 05 00 00 E8 ?? ?? ?? ?? 0F B7 50 54 66 89 95 48 05 00 00", 7, 1, 5, -1, 0, 0xac2d95},
-    {resolver::AltKind::Ref, "48 8D 4D 30 E8 ?? ?? ?? ?? 44 8B 40 74 45 85 C0", 4, 1, 5, -1, 0, 0xac32e3},
-    {resolver::AltKind::Ref, "48 8D 4D 30 E8 ?? ?? ?? ?? B9 FF FF 00 00 66 39 48 4C", 4, 1, 5, -1, 0, 0xac32f5},
+    {resolver::AltKind::Ref, "E8 ?? ?? ?? ?? B9 FF FF 00 00 66 39 48 5E 74 27", 0, 1, 5, -1, 0, 0xe9b993},
+    {resolver::AltKind::Ref, "E8 ?? ?? ?? ?? B9 FF FF 00 00 66 39 48 4A 0F 84", 0, 1, 5, -1, 0, 0xe9bdff},
+    {resolver::AltKind::Ref, "E8 ?? ?? ?? ?? 80 78 38 27 74 2B", 0, 1, 5, -1, 0, 0xe9d089},
+    {resolver::AltKind::Ref, "E8 ?? ?? ?? ?? 80 78 38 68 74 0B", 0, 1, 5, -1, 0, 0xe9d0a9},
 };
 constexpr resolver::Alt kAlts_kRvaStringInfoGet[] = {
     {resolver::AltKind::Ref, "48 8B 05 ?? ?? ?? ?? 48 8B 98 D8 00 00 00 0F B7 17 E8 ?? ?? ?? ?? 48 8D 50 10 48 8B 43 08 48 8B 88 C0 02 00 00 48 8B 89 68 00 04 00 48 83 C1 50 E8 ?? ?? ?? ?? 48 85 C0 75 05 49 8B C6", 17, 1, 5, -1, 0, 0xa98001},
@@ -216,9 +218,11 @@ constexpr resolver::Alt kAlts_kRvaFocusedSlot[] = {
     {resolver::AltKind::Ref, "E8 ?? ?? ?? ?? 48 8B D8 48 85 C0 74 45 C5 FA 10 47 40", 0, 1, 5, -1, 0, 0x120b657},
     {resolver::AltKind::Ref, "4C 8B 4F 28 41 0F B6 91 8D 02 00 00 49 8B C9 E8 ?? ?? ?? ??", 15, 1, 5, -1, 0, 0x10b7e55},
 };
-constexpr resolver::Alt kAlts_kRvaQuickSlotInfoGet[] = {
-    {resolver::AltKind::Ref, "66 89 85 E0 00 00 00 48 8D 8D E0 00 00 00 E8 ?? ?? ?? ?? 44 8B 78 0C", 14, 1, 5, -1, 0, 0x124591d},
-    {resolver::AltKind::Ref, "48 8D 8D E0 00 00 00 E8 ?? ?? ?? ?? 41 8B CE 48 8D 34 89", 7, 1, 5, -1, 0, 0x1245af7},
+// (hand-edited for 2.06.00, exe 0x6b07e5e9: no QuickSlotInfo getter left, every caller inlines it; this is
+// the table lookup they call: record* (table, u32 key), 0 if none. Its start is the generic lookup's (not unique).)
+constexpr resolver::Alt kAlts_kRvaQuickSlotInfoLookup[] = {
+    {resolver::AltKind::Ref, "41 8B D7 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? 48 85 C0 48 0F 45 C8 44 8B 61 0C", 10, 1, 5, -1, 0, 0x12c3318},
+    {resolver::AltKind::Ref, "41 8B D7 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? 48 85 C0 48 0F 45 C8 4C 8B 79 18", 10, 1, 5, -1, 0, 0x12c351a},
 };
 constexpr resolver::Alt kAlts_kRvaIntern[] = {
     {resolver::AltKind::Ref, "41 B8 01 00 00 00 48 8D 15 ?? ?? ?? ?? 48 8D 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 90 48 8D 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 8B 05 ?? ?? ?? ?? 89 44 24 48 C5 FA 10 05 ?? ?? ?? ??", 20, 1, 5, -1, 0, 0x55f9ec},
@@ -410,13 +414,6 @@ constexpr resolver::Alt kAlts_kRvaGetText[] = {
     {resolver::AltKind::Ref, "E8 ?? ?? ?? ?? 45 33 C0 48 8B D3 48 8B 4F 38 E8 ?? ?? ?? ?? 48 8B 45 78", 0, 1, 5, -1, 0, 0xfd5a11},
     {resolver::AltKind::Ref, "E8 ?? ?? ?? ?? 48 8D 55 90 48 8B 85 98 00 00 00 48 85 C0 48 0F 45 D0 4C 8B 87 C8 00 00 00", 0, 1, 5, -1, 0, 0x1014ced},
 };
-constexpr resolver::Alt kAlts_kRvaSetText[] = {
-    {resolver::AltKind::Ref, "EB 0F 45 33 C0 48 8D 15 ?? ?? ?? ?? E8 ?? ?? ?? ??", 12, 1, 5, -1, 0, 0xe01f06},
-    {resolver::AltKind::Ref, "74 11 48 8B 8B 00 01 00 00 45 33 C0 E8 ?? ?? ?? ??", 12, 1, 5, -1, 0, 0xfcf0bc},
-    {resolver::AltKind::Ref, "48 8B 49 08 48 85 C0 48 0F 45 D0 E8 ?? ?? ?? ?? 49 8B 86 B0 0F 00 00", 11, 1, 5, -1, 0, 0xfd515b},
-    {resolver::AltKind::Ref, "E8 ?? ?? ?? ?? FE C3 80 FB 03 72 83", 0, 1, 5, -1, 0, 0x709431},
-    {resolver::AltKind::Ref, "48 0F 45 D0 45 33 C0 48 8B 8E E0 04 00 00 E8 ?? ?? ?? ??", 14, 1, 5, -1, 0, 0xe03636},
-};
 constexpr resolver::Alt kAlts_kRvaTextureExists[] = {
     {resolver::AltKind::Ref, "E8 ?? ?? ?? ?? 48 8B 4F 20 84 C0 74 20", 0, 1, 5, -1, 0, 0x10025f8},
     {resolver::AltKind::Ref, "E8 ?? ?? ?? ?? 48 8B 4B 20 84 C0 74 20 C6 44 24 50 00 C6 44 24 60 26 4C 8D 4C 24 50 4C 8D 44 24 30 48 8D 54 24 60 E8 ?? ?? ?? ?? EB 0F", 0, 1, 5, -1, 0, 0x70b227},
@@ -561,7 +558,7 @@ constexpr resolver::Alt kAlts_kRvaEmptyItem[] = {
     {resolver::AltKind::Ref, "48 8B CF E8 ?? ?? ?? ?? 4C 8B F0 48 39 05 ?? ?? ?? ?? 0F 84 ?? ?? ?? ?? 0F B7 40 08", 11, 3, 7, -1, 0, 0xacc412},
 };
 constexpr resolver::Alt kAlts_kRvaDefaultItemInfo[] = {
-    {resolver::AltKind::Within, "48 8B 05 ?? ?? ?? ?? 48 83 C4 28 C3", 0, 3, 7, 0, 0, 0x3daf25},
+    {resolver::AltKind::Within, "48 8B 0D ?? ?? ?? ?? 48 85 C0 48 0F 45 C8", 0, 3, 7, 0, 0, 0x3e5023},
 };
 constexpr resolver::Alt kAlts_kRvaPermId[] = {
     {resolver::AltKind::Ref, "8B 05 ?? ?? ?? ?? 89 44 24 58 C7 44 24 60 00 00 00 00", 0, 2, 6, -1, 0, 0x557f99},
@@ -613,12 +610,15 @@ constexpr resolver::Alt kAlts_kRvaQsiTableRoot1[] = {
 constexpr resolver::Alt kAlts_kRvaItemTable[] = {
     {resolver::AltKind::Within, "48 8B 1D ?? ?? ?? ?? 3B 53 08 0F 83 ?? ?? ?? ??", 0, 3, 7, 0, 0, 0x3dd8b5},
 };
+// (hand-edited for 2.06.00, exe 0x6b07e5e9: the QuickSlotInfo getter is inlined everywhere now; its table
+// global is read only in the tab-body builder, before its record count (+0xc) and its slots (+0x18))
 constexpr resolver::Alt kAlts_kRvaQuickSlotInfoMgr[] = {
-    {resolver::AltKind::Within, "48 8B 1D ?? ?? ?? ?? 3B 53 08 0F 83 ?? ?? ?? ??", 0, 3, 7, 68, 0, 0x120f125},
+    {resolver::AltKind::Ref, "41 8B D7 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? 48 85 C0 48 0F 45 C8 44 8B 61 0C", 3, 3, 7, -1, 0, 0x12c3311},
+    {resolver::AltKind::Ref, "41 8B D7 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? 48 85 C0 48 0F 45 C8 4C 8B 79 18", 3, 3, 7, -1, 0, 0x12c3513},
 };
 
 constexpr resolver::Recipe kRecipes[] = {
-    {"kRvaItemInfo", resolver::Kind::Func, 0x3daf10, nullptr, nullptr, -1, 0, kAlts_kRvaItemInfo, 4, "48 83 EC 28 44 0F B7 01 48 8B 0D ?? ?? ?? ?? 44 3B 41 28 72 0C 48 8B 05"},
+    {"kRvaItemInfo", resolver::Kind::Func, 0x3e5010, nullptr, nullptr, -1, 0, kAlts_kRvaItemInfo, 4, "48 83 EC 28 0F B7 11 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? 48 85 C0 48 0F 45 C8 48 8B C1 48 83 C4 28 C3"},
     {"kRvaStringInfoGet", resolver::Kind::Func, 0x3de0c0, nullptr, nullptr, -1, 0, kAlts_kRvaStringInfoGet, 5, "4C 8B DC 49 89 5B 08 49 89 6B 18 56 57 41 56 48 83 EC 60"},
     {"kRvaStrDestroy", resolver::Kind::Func, 0x3e5fc0, nullptr, nullptr, -1, 0, kAlts_kRvaStrDestroy, 5, "48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 20 48 8B F9 48 8B 19 48 8D 35 ?? ?? ?? ?? 48 3B DE"},
     {"kRvaStrAssign", resolver::Kind::Func, 0x445f60, "40 53 55 56 48 83 EC 30 48 8B 31 48 8B EA 48 8B D9 48 3B 16 0F 84 ?? ?? ?? ?? 4C 89 64 24 60 4C 8D 25 ?? ?? ?? ?? 4C 89 74 24 28 49 C7 C6 FF FF FF FF 4C 89 7C 24 20 48 85 D2 74 40", nullptr, -1, 0, kAlts_kRvaStrAssign, 5, nullptr},
@@ -686,7 +686,7 @@ constexpr resolver::Recipe kRecipes[] = {
     {"kRvaGearMode", resolver::Kind::Func, 0x120c6e0, "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 20 48 8B B1 80 01 00 00", nullptr, -1, 0, kAlts_kRvaGearMode, 2, nullptr},
     {"kRvaDepthMode", resolver::Kind::Func, 0x120cc80, "40 ?? 48 83 EC 20 48 8B ?? 3A 91 8D 02 00 00", nullptr, -1, 0, kAlts_kRvaDepthMode, 4, nullptr},
     {"kRvaFocusedSlot", resolver::Kind::Thunk, 0x120e690, nullptr, nullptr, -1, 0, kAlts_kRvaFocusedSlot, 5, nullptr},
-    {"kRvaQuickSlotInfoGet", resolver::Kind::Func, 0x12489b0, nullptr, nullptr, -1, 0, kAlts_kRvaQuickSlotInfoGet, 2, "48 83 EC 28 44 0F B7 01 48 8B 0D ?? ?? ?? ?? 44 3B 41 28 72 0C 48 8B 05"},
+    {"kRvaQuickSlotInfoLookup", resolver::Kind::Func, 0x12c6710, nullptr, nullptr, -1, 0, kAlts_kRvaQuickSlotInfoLookup, 2, "48 89 5C 24 08 48 89 6C 24 18 48 89 74 24 20 57 48 83 EC 30 8B EA 48 8B F1 3B 51 20 0F 83"},
     {"kRvaHudInput", resolver::Kind::Func, 0x12474d0, "48 89 5C 24 08 48 89 74 24 18 48 89 7C 24 20 55 41 54 41 55 41 56 41 57 48 8D AC 24 60 FF FF FF 48 81 EC A0 01 00 00 45 0F B6 F1", nullptr, 122, 115, nullptr, 0, nullptr},
     {"kRvaIntern", resolver::Kind::Func, 0x149f960, "48 89 5C 24 20 44 89 44 24 18 48 89 54 24 10 48 89 4C 24 08 55 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 D9", nullptr, -1, 0, kAlts_kRvaIntern, 5, nullptr},
     {"kRvaNameId", resolver::Kind::Func, 0x149f960, "48 89 5C 24 20 44 89 44 24 18 48 89 54 24 10 48 89 4C 24 08 55 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 D9", nullptr, -1, 0, kAlts_kRvaNameId, 5, nullptr},
@@ -720,7 +720,7 @@ constexpr resolver::Recipe kRecipes[] = {
     {"kRvaTextCaretWitness1", resolver::Kind::Func, 0x4189d60, "48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 48 81 EC 40 08 00 00", nullptr, -1, 0, nullptr, 0, nullptr},
     {"kRvaTextCaretWitness2", resolver::Kind::Func, 0x418e870, "4D 85 C0 0F 84 ?? ?? ?? ?? 48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 20 57 41 54 41 55 41 56 41 57 48 81 EC 80 00 00 00", nullptr, -1, 0, kAlts_kRvaTextCaretWitness2, 1, nullptr},
     {"kRvaGetText", resolver::Kind::Func, 0x41da280, "48 89 5C 24 08 48 89 74 24 10 57 48 81 EC 40 08 00 00 41 8B D8", nullptr, -1, 0, kAlts_kRvaGetText, 5, nullptr},
-    {"kRvaSetText", resolver::Kind::Func, 0x41da3e0, "48 85 D2 0F 84 ?? ?? ?? ?? 44 88 44 24 18 48 89 54 24 10", nullptr, -1, 0, kAlts_kRvaSetText, 5, nullptr},
+    {"kRvaSetText", resolver::Kind::Func, 0x43c9570, "48 85 D2 0F 84 ?? ?? ?? ?? 44 88 4C 24 20 44 88 44 24 18 48 89 54 24 10", nullptr, -1, 0, nullptr, 0, nullptr},
     {"kRvaTextureExists", resolver::Kind::Func, 0x4236220, "48 89 5C 24 08 48 89 6C 24 18 48 89 74 24 20 57 48 83 EC 20 48 8B FA 48 8B F1 80 7A 08 05", nullptr, -1, 0, kAlts_kRvaTextureExists, 5, nullptr},
     {"kRvaElemRectWitness0", resolver::Kind::Func, 0x4a02430, "4C 8B DC 55 49 8D 6B A8 48 81 EC 50 01 00 00", nullptr, -1, 0, kAlts_kRvaElemRectWitness0, 3, nullptr},
     {"kRvaElemRectWitness1", resolver::Kind::Func, 0x4ac0810, "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 F3 0F 10 0A", nullptr, -1, 0, nullptr, 0, nullptr},
@@ -753,7 +753,7 @@ constexpr resolver::Recipe kRecipes[] = {
     {"kRvaStateHide", resolver::Kind::Data, 0x711d0b8, nullptr, nullptr, -1, 0, kAlts_kRvaStateHide, 5, nullptr},
     {"kRvaMeshColourArg", resolver::Kind::Data, 0x712a278, nullptr, nullptr, -1, 0, kAlts_kRvaMeshColourArg, 5, nullptr},
     {"kRvaEmptyItem", resolver::Kind::Data, 0x7151298, nullptr, nullptr, -1, 0, kAlts_kRvaEmptyItem, 5, nullptr},
-    {"kRvaDefaultItemInfo", resolver::Kind::Data, 0x71d6d68, nullptr, nullptr, -1, 0, kAlts_kRvaDefaultItemInfo, 1, nullptr},
+    {"kRvaDefaultItemInfo", resolver::Kind::Data, 0x7382198, nullptr, nullptr, -1, 0, kAlts_kRvaDefaultItemInfo, 1, nullptr},
     {"kRvaPermId", resolver::Kind::Data, 0x71521b8, nullptr, nullptr, -1, 0, kAlts_kRvaPermId, 3, nullptr},
     {"kRvaIconScriptFlag", resolver::Kind::Data, 0x717f4c8, nullptr, nullptr, -1, 0, kAlts_kRvaIconScriptFlag, 5, nullptr},
     {"kRvaPlayerHolder", resolver::Kind::Data, 0x71c0158, nullptr, nullptr, -1, 0, kAlts_kRvaPlayerHolder, 5, nullptr},
@@ -762,7 +762,7 @@ constexpr resolver::Recipe kRecipes[] = {
     {"kRvaQsiTableRoot0", resolver::Kind::Data, 0x71c0498, nullptr, nullptr, -1, 0, kAlts_kRvaQsiTableRoot0, 5, nullptr},
     {"kRvaQsiTableRoot1", resolver::Kind::Data, 0x71c04a0, nullptr, nullptr, -1, 0, kAlts_kRvaQsiTableRoot1, 5, nullptr},
     {"kRvaItemTable", resolver::Kind::Data, 0x71c1080, nullptr, nullptr, -1, 0, kAlts_kRvaItemTable, 1, nullptr},
-    {"kRvaQuickSlotInfoMgr", resolver::Kind::Data, 0x71dcbf0, nullptr, nullptr, -1, 0, kAlts_kRvaQuickSlotInfoMgr, 1, nullptr},
+    {"kRvaQuickSlotInfoMgr", resolver::Kind::Data, 0x740db10, nullptr, nullptr, -1, 0, kAlts_kRvaQuickSlotInfoMgr, 2, nullptr},
 };
 
 constexpr resolver::OffAnchor kAnchors_kOffSelectorPage[] = {
@@ -1178,7 +1178,7 @@ U64* const kRecipeVars[] = {
     &kRvaGearMode,
     &kRvaDepthMode,
     &kRvaFocusedSlot,
-    &kRvaQuickSlotInfoGet,
+    &kRvaQuickSlotInfoLookup,
     &kRvaHudInput,
     &kRvaIntern,
     &kRvaNameId,

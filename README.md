@@ -3,7 +3,7 @@
 Hide or show each piece of gear right from the game's own gear wheel, separately for Kliff, Damiane and Oongka.
 No key combinations in play: open the gear wheel, highlight a piece, press one key.
 
-Status: **0.6.3.** It is built for Crimson Desert 1.0.0.3663.
+Status: **0.6.4.** It is built for Crimson Desert 2.06.00 (Steam build 26949954).
 
 ## What it does
 
@@ -44,7 +44,7 @@ Status: **0.6.3.** It is built for Crimson Desert 1.0.0.3663.
 
 ## Install
 
-**With DMM:** drop `GearHideWheel-0.6.3.zip` onto DMM (or Import it), enable `GearHideWheel` on the ASI Mods page,
+**With DMM:** drop `GearHideWheel-0.6.4.zip` onto DMM (or Import it), enable `GearHideWheel` on the ASI Mods page,
 then Mount Mods. DMM puts the `.asi` and `.ini` in `bin64`, and the mod writes its `.state` file there too.
 - Your choices live in `bin64\GearHideWheel.state`. Back it up before you uninstall or replace the mod in DMM.
 - Re-importing the zip may reset `GearHideWheel.ini` to the defaults. Keep a copy if you changed your keys.

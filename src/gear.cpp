@@ -6,7 +6,7 @@
 namespace ghw {
 
 std::atomic<U64> g_player_actor{0};
-RecordGetFn g_qsi_get = nullptr;
+TableLookupFn g_qsi_lookup = nullptr;
 
 const char* character_name(U16 key)
 {
@@ -106,8 +106,9 @@ std::atomic<bool> g_collected{false};
 U64 record(U32 key)
 {
     __try {
-        const U16 k = static_cast<U16>(key);
-        return g_qsi_get(&k);
+        // (2.06.00: no getter left; the game reads the table global and calls the lookup, as here)
+        const U64 table = *reinterpret_cast<const U64*>(g_base + kRvaQuickSlotInfoMgr);
+        return table ? g_qsi_lookup(table, key & 0xFFFF) : 0;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return 0;
     }
@@ -116,7 +117,7 @@ U64 record(U32 key)
 
 void collect_wheel_slots()
 {
-    if (!g_qsi_get) return;
+    if (!g_qsi_lookup) return;
     std::vector<U16> got[2];
     for (U32 r = 0; r < 2; ++r) {
         U64 rec = record(r);

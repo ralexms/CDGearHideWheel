@@ -294,7 +294,7 @@ bool in_use_part_out(U64 part)
 // The setter (kRvaVisSet) asks +2F88A50 (part) whether the part carries an attached object; for those, a layer change
 // is handed on to the model's attached-object manager (model+0x88). (1.0.0.3663; checked by its prologue.)
 using PartAttachedFn = U8(__fastcall*)(U64 part);
-constexpr U64 kRvaPartAttached = 0x2f88a50;
+constexpr U64 kRvaPartAttached = 0x30d5d60; // (2.06.00; checked at this address only)
 constexpr const char* kPartAttachedPattern =
     "48 89 5C 24 08 57 48 83 EC 20 48 8B 49 28 48 85 C9 74 ?? 48 8B 49 08 48 85 C9 74 ?? 80 79 15 00";
 
@@ -322,7 +322,7 @@ int part_attached(U64 part) // 1 / 0: the game's answer; -1: the function wasn't
 // an attached object (a backpack) is redrawn only by that rebuild - so after hiding or showing one, we ask for it.
 // (1.0.0.3663; checked by its prologue. The two vectors are empty ones, as the setter passes them.)
 using ModelRebuildFn = void(__fastcall*)(U64 model, U8 a, U8 b, void* v1, void* v2);
-constexpr U64 kRvaModelRebuild = 0x2f91a80;
+constexpr U64 kRvaModelRebuild = 0x30dedd0; // (2.06.00; checked at this address only)
 constexpr const char* kModelRebuildPattern = "48 89 5C 24 20 44 88 44 24 18 88 54 24 10 55 56 57 41 54 41 55 41 56 41 57 "
                                              "48 8D AC 24 A0 FD FF FF 48 81 EC 60 03 00 00 49 8B F1 44 0F B6 FA 4C 8B F1";
 std::atomic<bool> g_rebuild_off{false}; // (it faulted once: not called again this session)

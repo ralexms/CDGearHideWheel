@@ -48,7 +48,7 @@ void toast(U64 script, const char* text)
 bool set_text_raw(U64 elem, const char* utf8)
 {
     __try {
-        g_set_text(elem, utf8, 0);
+        g_set_text(elem, utf8, 0, 6);
         return true;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return false;

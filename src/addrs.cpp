@@ -9,13 +9,13 @@ namespace ghw {
 
 // --- Game addresses (CrimsonDesert 1.0.0.2976) ---------------------------------------------------
 U64 kRvaRootQuickSlotVt = 0x5a7cfc8;
-U64 kRvaQuickSlotInfoGet = 0x12489b0;  // record* (const u16* key) (1.0.0.3663; was (unused, u32 key))
+U64 kRvaQuickSlotInfoLookup = 0x12c6710; // record* (table, u32 key), 0 if none (2.06.00: the getter is inlined everywhere)
 U64 kRvaStringInfoGet = 0x3de0c0;      // stringinfo* (unused, u32 id); +0x10 -> char**
-U64 kRvaQuickSlotInfoMgr = 0x71dcbf0;  // ptr; +8 count, +0x58 record pointers
+U64 kRvaQuickSlotInfoMgr = 0x740db10;  // ptr -> the QuickSlotInfo table (the lookup's first argument)
 U64 kRvaClassNames = 0x70dbee0;        // ptr; +0x58 -> {char* name, ...}[id] (stride 0x10)
 U64 kRvaBuildBodies = 0x120bd60;       // RootQuickSlot: one tab body per QuickSlotInfo record
 U64 kRvaGearMode = 0x120c6e0;          // RootQuickSlot: show Weapons/Armor headers, select tab 0
-U64 kRvaSetText = 0x41da3e0;           // (element, const char* utf8, flag)
+U64 kRvaSetText = 0x43c9570;           // (element, const char* utf8, u8 flag, u8 6) (2.06.00: the 4th argument is new; the game passes 6)
 U64 kRvaQsiTableRoot0 = 0x71c0498; // ***root +8 -> +0x460: table the builder counts
 U64 kRvaQsiTableRoot1 = 0x71c04a0;
 U64 kRvaIntern = 0x149f960;         // (u64* out id, const char* class, 1, 0x2ffff)
@@ -261,9 +261,9 @@ U64 kOffItemPassives = 0x118; // -> {entries*, count} (null when none: the game'
 U64 kOffItemStats = 0x188;    // -> {rows*, count}; a row's base stats at +0x58 / +0x60
 
 // --- Item names: the game's item info table (as its own item-name text does) ---
-U64 kRvaItemInfo = 0x3daf10;        // (const u16* key) -> item info; unknown keys -> the default info (1.0.0.3663;
+U64 kRvaItemInfo = 0x3e5010;        // (const u16* key) -> item info; unknown keys -> the default info (1.0.0.3663;
                                     // was (unused, u32 key))
-U64 kRvaDefaultItemInfo = 0x71d6d68; // pointer to that default info
+U64 kRvaDefaultItemInfo = 0x7382198; // pointer to that default info
 
 // --- Setup --------------------------------------------------------------------------------------
 // Game addresses come from the resolver (resolver.h): cached for this exe, else the known build's, else searched.

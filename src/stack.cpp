@@ -24,7 +24,7 @@ namespace {
 using BuildFn = U64(__fastcall*)(U64 model, U64 socket_data_slot);
 using RebuildFn = U64(__fastcall*)(U64 model);
 
-constexpr U64 kRvaBuild = 0x2f924f0, kRvaRebuild = 0xee0c420;
+constexpr U64 kRvaBuild = 0x30df840, kRvaRebuild = 0xe6a8bb0; // (2.06.00)
 constexpr const char* kBuildPattern =
     "48 89 4C 24 08 53 56 41 55 41 56 48 83 EC 78 4C 8B 32 4C 8D 69 20 49 83 C6 48 48 8B F1"; // (add r14, 0x48: the records)
 // (the caller sits in the protected code: the patch re-encoded it, "mov ecx, 0x78" was "mov ecx, [rip+x]; sub ecx, -0x68")

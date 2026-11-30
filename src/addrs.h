@@ -5,7 +5,7 @@
 namespace ghw {
 
 extern U64 kRvaRootQuickSlotVt;
-extern U64 kRvaQuickSlotInfoGet;
+extern U64 kRvaQuickSlotInfoLookup;
 extern U64 kRvaStringInfoGet;
 extern U64 kRvaQuickSlotInfoMgr;
 extern U64 kRvaClassNames;

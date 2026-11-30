@@ -39,8 +39,9 @@ constexpr U64 kVfUiMgr = 0x118; // any UI script's vfunc returning the UI manage
 
 // --- Game function signatures (as Outfit Manager uses them) ----------------------------------------
 using RecordGetFn = U64(__fastcall*)(const U16* key); // the game's table getters by key (u32 by value before 1.0.0.3663)
+using TableLookupFn = U64(__fastcall*)(U64 table, U32 key); // the lookup those getters call (2.06.00): record* or 0
 using VoidFn = void(__fastcall*)(U64);
-using SetTextFn = void(__fastcall*)(U64, const char*, U64);
+using SetTextFn = void(__fastcall*)(U64, const char*, U64, U64); // (2.06.00: 4th argument, 6 at every game call)
 using FloatFn = float(__fastcall*)(U64);
 using CtxFn = U64(__fastcall*)(U64, U64*);
 using CtxReleaseFn = void(__fastcall*)(U64*);
